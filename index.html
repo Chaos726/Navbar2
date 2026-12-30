@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>主页</title>
+<!--
+  个人主页 · 移动端（393 宽，按 Ardot 设计稿 1:1 还原）
+  需要替换的占位内容：
+    · 头像（搜索 data-edit="name" 可改姓名与身份）
+    · 邮箱 hello@example.com
+    · 能力卡的「精通 / 熟练」与进度条百分比（data-level / data-pct）
+    · 履历概览与经历条目（搜索 data-edit="resume"）
+    · 操练任务、导航站点、动态条目（直接改 HTML 文本即可）
+-->
+<style>
+  :root {
+    --ink: #1D1D1F;
+    --sub: #6E6E73;
+    --mute: #86868B;
+    --line: #E8E8ED;
+    --bg2: #F5F5F7;
+    --blue: #0071E3;
+    --link: #0066CC;
+    --green: #34C759;
+    --r-lg: 26px;
+    --r-md: 24px;
+    --r-sm: 22px;
+    --ease: cubic-bezier(0.32, 0.72, 0, 1);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+            "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    /* 英文字体栈：Apple 设备用官网同款 SF Pro，其他平台逐级回退 */
+    --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont,
+                    "Helvetica Neue", "Segoe UI Variable Display", "Segoe UI",
+                    Arial, sans-serif;
+    --font-num: "SF Pro Display", "SF Pro Text", -apple-system, "Helvetica Neue",
+                "Segoe UI Variable Display", "Segoe UI", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background: #FFFFFF;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: #FFFFFF;
+    position: relative;
+  }
+
+  /* ───────── 导航 ───────── */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    padding: 0 12px 0 20px;
+    background: rgba(255, 255, 255, .82);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(0, 0, 0, .06);
+  }
+  .brand { font-size: 19px; font-weight: 600; letter-spacing: -.01em; color: inherit; text-decoration: none; }
+  .icon-btn {
+    width: 44px; height: 44px;
+    display: grid; place-items: center;
+    border: 0; background: none; padding: 0;
+    color: var(--ink); cursor: pointer;
+    border-radius: 22px;
+    transition: background-color .16s ease-out;
+  }
+  .icon-btn:active { background: rgba(0, 0, 0, .06); }
+  .icon-btn svg { width: 24px; height: 24px; }
+
+  /* 菜单下拉 */
+  .menu {
+    position: absolute;
+    top: 56px; right: 12px;
+    z-index: 30;
+    min-width: 180px;
+    padding: 8px;
+    border-radius: 18px;
+    background: rgba(250, 250, 252, .9);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
+    opacity: 0;
+    transform: scale(.92);
+    transform-origin: top right;
+    pointer-events: none;
+    transition: opacity .18s ease-out, transform .2s var(--ease);
+  }
+  .menu.open { opacity: 1; transform: scale(1); pointer-events: auto; }
+  .menu a {
+    display: block;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 16px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .menu a:active { background: rgba(0, 0, 0, .06); }
+
+  /* ───────── 通用区块 ───────── */
+  section { padding: 0 20px 40px; }
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .head h2 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -.015em; }
+  .head .more { font-size: 15px; color: var(--link); text-decoration: none; }
+  .head .meta { font-size: 15px; font-weight: 500; color: var(--blue); text-decoration: none; }
+
+  /* ───────── Hero ───────── */
+  .hero {
+    padding: 12px 20px 32px;
+    text-align: center;
+  }
+  .avatar-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .avatar { width: 64px; height: 64px; border-radius: 32px; flex: none; object-fit: cover; }
+  .name-col { text-align: left; }
+  .name { font-size: 22px; line-height: 28px; font-weight: 600; }
+  .role { font-size: 14px; line-height: 20px; color: var(--sub); margin-top: 3px; }
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    margin-top: 16px;
+    padding: 0 16px 0 14px;
+    border-radius: 980px;
+    background: var(--bg2);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 4px; background: var(--green); }
+  .hero h1 {
+    margin: 18px 0 0;
+    font-family: var(--font-display);
+    font-size: 46px;
+    line-height: 54px;
+    font-weight: 700;
+    letter-spacing: -.022em;
+  }
+  .hero p { margin: 16px 0 0; font-size: 16px; line-height: 25px; color: var(--sub); }
+
+  /* ───────── 能力概览 ───────── */
+  .card { background: var(--bg2); border-radius: var(--r-sm); }
+  .ability { padding: 18px; margin-bottom: 12px; }
+  .ability:last-child { margin-bottom: 0; }
+  .ability .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ability .title { font-size: 19px; line-height: 25px; font-weight: 600; }
+  .ability .level { font-size: 13px; font-weight: 500; color: var(--blue); }
+  .track {
+    height: 6px;
+    margin: 10px 0;
+    border-radius: 3px;
+    background: #E8E8ED;
+    overflow: hidden;
+  }
+  .track i {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 3px;
+    background: var(--ink);
+    transition: width .9s var(--ease);
+  }
+  .ability .desc { font-size: 14px; line-height: 20px; }
+  .ability .kw {
+    margin-top: 4px;
+    font-family: var(--font-num);
+    font-size: 12px;
+    line-height: 17px;
+    color: var(--sub);
+  }
+
+  /* ───────── 我的空间 ───────── */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .entry {
+    display: block;
+    padding: 18px;
+    border-radius: var(--r-md);
+    background: var(--bg2);
+    color: inherit;
+    text-decoration: none;
+    transition: transform .18s var(--ease), background-color .18s ease-out;
+  }
+  .entry:active { transform: scale(.955); background: #EAEAEE; }
+  .entry .top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .entry .ico {
+    width: 46px; height: 46px;
+    display: grid; place-items: center;
+    border-radius: 15px;
+    background: #FFFFFF;
+  }
+  .entry .ico svg { width: 26px; height: 26px; }
+  .entry .arrow { width: 9px; height: 14px; color: var(--mute); margin-top: 4px; }
+  .entry .name { margin-top: 18px; font-size: 20px; line-height: 26px; font-weight: 600; }
+  .entry .count { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--blue); }
+  .entry .desc { font-size: 12px; line-height: 17px; color: var(--sub); }
+
+  /* ───────── 最近项目 ───────── */
+  .recent-card {
+    display: block;
+    border-radius: var(--r-md);
+    background: var(--bg2);
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    transition: transform .16s ease-out;
+  }
+  .recent-card + .recent-card { margin-top: 12px; }
+  .recent-card:active { transform: scale(.98); }
+  .recent-card .rcover { aspect-ratio: 16 / 9; background: var(--line); overflow: hidden; }
+  .recent-card .rcover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .32s var(--ease); }
+  .recent-card:active .rcover img { transform: scale(1.025); }
+  .recent-card .rbody { padding: 14px 16px 16px; }
+  .recent-card .rcat { margin: 0; font-size: 12px; line-height: 17px; font-weight: 500; color: var(--sub); }
+  .recent-card .rname { margin: 4px 0 0; font-size: 19px; line-height: 26px; font-weight: 600; }
+  .recent-card .rmetric { display: inline-block; margin-top: 6px; font-size: 12px; line-height: 20px; font-weight: 500; color: var(--blue); }
+
+  /* ───────── 合作 ───────── */
+  .partner-banner {
+    display: block;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .16s ease-out;
+  }
+  .partner-banner img { display: block; width: 100%; height: auto; }
+  .partner-banner:active { transform: scale(.985); }
+
+  /* ───────── 个人履历 ───────── */
+  .resume {
+    padding: 22px;
+    border-radius: var(--r-lg);
+    background: #000000;
+    color: #F5F5F7;
+  }
+  .resume .label { font-size: 13px; font-weight: 500; color: var(--mute); }
+  .resume .title { margin-top: 5px; font-size: 19px; line-height: 26px; font-weight: 600; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px 20px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #3A3A3C;
+  }
+  .stats div { flex: 1; min-width: 0; }
+  .stats .n { font-family: var(--font-num); font-size: 26px; line-height: 32px; font-weight: 600; }
+  .stats .k { margin-top: 2px; font-size: 12px; line-height: 17px; color: var(--mute); }
+
+  .tl { margin-top: 22px; }
+  .tl-item { position: relative; padding: 0 0 22px 22px; }
+  .tl-item::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 12px; bottom: -5px;
+    width: 1px;
+    background: var(--line);
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-item:last-child::before { display: none; }
+  .tl-dot {
+    position: absolute;
+    left: 0; top: 5px;
+    width: 9px; height: 9px;
+    border-radius: 5px;
+    background: var(--ink);
+  }
+  .tl-item.now .tl-dot { background: var(--blue); }
+  .tl-year {
+    font-family: var(--font-num);
+    font-size: 13px; line-height: 18px;
+    font-weight: 500;
+    color: var(--blue);
+  }
+  .tl-role { margin-top: 3px; font-size: 17px; line-height: 23px; font-weight: 600; }
+  .tl-org { margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--sub); }
+  .tl-desc { margin: 6px 0 0; font-size: 14px; line-height: 21px; color: var(--sub); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chips span {
+    height: 26px;
+    display: inline-grid; place-items: center;
+    padding: 0 10px;
+    border-radius: 980px;
+    background: var(--bg2);
+    font-size: 12px;
+    color: var(--sub);
+  }
+
+  /* ───────── 下载文件 ───────── */
+  .file-ico { flex: none; width: 36px; height: 36px; border-radius: 10px; background: #fff; display: grid; place-items: center; }
+  .file-ico svg { width: 22px; height: 22px; }
+  .file-row { display: flex; align-items: center; gap: 14px; padding: 16px 18px; text-decoration: none; color: inherit; transition: transform .18s var(--ease), background-color .18s ease-out; }
+  .file-row + .file-row { border-top: 1px solid var(--line); }
+  .file-row:active { transform: scale(.985); background: #EAEAEE; }
+  .file-row .col { flex: 1; min-width: 0; }
+  .file-row .t { font-size: 16px; line-height: 22px; font-weight: 600; }
+  .file-row .d { margin-top: 3px; font-size: 13px; line-height: 19px; color: var(--sub); }
+  .file-row .tag { flex: none; height: 26px; display: grid; place-items: center; padding: 0 10px; border-radius: 980px; background: #fff; font-size: 12px; color: var(--sub); }
+  .file-row .dl { flex: none; width: 18px; height: 18px; color: var(--ink-3); }
+
+  .list { border-radius: var(--r-sm); background: var(--bg2); overflow: hidden; }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .18s var(--ease), background-color .18s ease-out;
+  }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row:active { transform: scale(.985); background: #EAEAEE; }
+  .row .check { flex: none; width: 24px; height: 24px; }
+  .row .col { flex: 1; min-width: 0; }
+  .row .t { font-size: 16px; line-height: 22px; font-weight: 600; transition: color .2s; }
+  .row .d { margin-top: 3px; font-size: 13px; line-height: 19px; color: var(--sub); }
+  .row.done .t { color: var(--mute); }
+  .row .tag {
+    flex: none;
+    height: 26px;
+    display: grid; place-items: center;
+    padding: 0 10px;
+    border-radius: 980px;
+    background: #FFFFFF;
+    font-size: 12px;
+  }
+  .row .date { margin-top: 3px; font-size: 12px; line-height: 17px; color: var(--mute); }
+
+  /* ───────── 联系 ───────── */
+  .cta {
+    padding: 48px 20px 36px;
+    background: var(--bg2);
+    text-align: center;
+  }
+  .cta h2 { margin: 0; font-size: 32px; line-height: 41px; font-weight: 600; letter-spacing: -.02em; }
+  .cta p { margin: 16px 0 0; font-size: 15px; line-height: 22px; color: var(--sub); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 50px;
+    margin-top: 16px;
+    padding: 0 30px;
+    border: 0;
+    border-radius: 980px;
+    background: var(--blue);
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .16s ease-out, filter .16s ease-out;
+  }
+  .btn:active { transform: scale(.97); filter: brightness(.92); }
+  .mail {
+    display: block;
+    margin-top: 16px;
+    font-family: var(--font-num);
+    font-size: 15px;
+    color: var(--link);
+    text-decoration: none;
+  }
+  .tel { display: block; margin-top: 6px; font-size: 15px; color: var(--sub); }
+  .qrcode { display: block; margin: 16px auto 0; width: 180px; height: auto; padding: 14px; background: #fff; border: 1px solid #EAEAEA; border-radius: 16px; }
+
+  /* ───────── 页脚 ───────── */
+  footer {
+    padding: 24px 20px 20px;
+    background: var(--bg2);
+    border-top: 1px solid #D2D2D7;
+  }
+  footer .links { display: flex; flex-wrap: wrap; gap: 18px; }
+  footer .links a { font-size: 13px; color: var(--sub); text-decoration: none; }
+  footer .copy { margin-top: 10px; font-size: 12px; line-height: 18px; color: var(--mute); }
+
+  /* ───────── 滚动进场 ───────── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity .5s ease-out, transform .5s var(--ease);
+  }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* 首屏文字逐行淡入 */
+  .hero .seq {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .62s ease-out, transform .62s var(--ease);
+    transition-delay: var(--d, 0s);
+  }
+  .hero.in .seq { opacity: 1; transform: none; }
+  .hero h1 .seq { display: inline-block; }
+
+  .no-result { padding: 16px 18px; font-size: 14px; color: var(--sub); display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- 导航 -->
+  <header class="nav">
+    <a class="brand" href="#top">主页</a>
+    <button class="icon-btn" id="menuBtn" aria-label="菜单" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 8H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 16H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <nav class="menu" id="menu">
+      <a href="index.html">主页</a>
+      <a href="portfolio.html">作品集</a>
+      <a href="resume.html">履历</a>
+      <a href="bookmarks.html">导航</a>
+      <a href="downloads.html">下载</a>
+      <a href="collaboration.html">合作</a>
+      <a href="contact.html">联系</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- Hero -->
+    <section class="hero reveal">
+      <div class="avatar-row seq" style="--d:0s">
+        <img class="avatar" src="assets/avatar.jpg" alt="储涛涛头像" width="64" height="64">
+        <div class="name-col">
+          <div class="name" data-edit="name">储涛涛</div>
+          <div class="role" data-edit="role">运营 · 设计 · 流程 · 数据</div>
+        </div>
+      </div>
+      <div class="status-chip seq" style="--d:.08s"><span class="dot"></span>本周可约 · 随时可以聊</div>
+      <h1><span class="seq" style="--d:.16s">Build,</span><br><span class="seq" style="--d:.24s">not wait.</span></h1>
+      <p class="seq" style="--d:.34s">去创造，不等待</p>
+    </section>
+
+    <!-- 能力概览 -->
+    <section id="ability" class="reveal">
+      <div class="head"><h2>能力</h2></div>
+      <p style="margin:-8px 0 14px;font-size:15px;line-height:22px;color:var(--sub)">16年电商全链路操盘·设计师·FDE</p>
+
+      <div class="card ability">
+        <div class="top"><span class="title">电商和数据</span><span class="level">精通</span></div>
+        <div class="track"><i data-pct="100"></i></div>
+        <div class="desc">电商运营 · 直播运营 · 投放 · 数据分析</div>
+        <div class="kw">乘方 / 生意参谋 / 聚光 / BI / SQL</div>
+      </div>
+
+      <div class="card ability">
+        <div class="top"><span class="title">设计</span><span class="level">精通</span></div>
+        <div class="track"><i data-pct="98"></i></div>
+        <div class="desc">WEB · 平面 · GUI · APP</div>
+        <div class="kw">Figma / MasterGo / CSS / Adobe</div>
+      </div>
+
+      <div class="card ability">
+        <div class="top"><span class="title">FDE</span><span class="level">熟练</span></div>
+        <div class="track"><i data-pct="80"></i></div>
+        <div class="desc">前线部署 · <strong>理解与沟通</strong> · <strong>交付与抗压</strong></div>
+        <div class="kw">Ai / Python / 云平台 / Agent 等</div>
+      </div>
+    </section>
+
+    <!-- 我的空间 -->
+    <section id="space" class="reveal">
+      <div class="head"><h2>空间</h2></div>
+      <div class="grid">
+
+        <a class="entry" href="portfolio.html">
+          <div class="top">
+            <span class="ico">
+              <svg viewBox="0 0 26 26" fill="none"><rect x="2.5" y="4.5" width="21" height="17" rx="3.5" stroke="#1D1D1F" stroke-width="1.9"/><path d="M2.5 9.5H23.5" stroke="#1D1D1F" stroke-width="1.9"/><circle cx="6" cy="7" r="1" fill="#1D1D1F"/><circle cx="9.2" cy="7" r="1" fill="#1D1D1F"/></svg>
+            </span>
+            <svg class="arrow" viewBox="0 0 9 14" fill="none"><path d="M1.5 1.5L7 7L1.5 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="name">作品集</div>
+          <div class="count">26 个项目</div>
+          <div class="desc">网页 · 电商 · 数据</div>
+        </a>
+
+        <a class="entry" href="bookmarks.html">
+          <div class="top">
+            <span class="ico">
+              <svg viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="10" stroke="#1D1D1F" stroke-width="1.9"/><path d="M3.5 13H22.5" stroke="#1D1D1F" stroke-width="1.9"/><path d="M13 3C16 6.2 17.6 9.6 17.6 13C17.6 16.4 16 19.8 13 23C10 19.8 8.4 16.4 8.4 13C8.4 9.6 10 6.2 13 3Z" stroke="#1D1D1F" stroke-width="1.9" stroke-linejoin="round"/></svg>
+            </span>
+            <svg class="arrow" viewBox="0 0 9 14" fill="none"><path d="M1.5 1.5L7 7L1.5 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="name">导航</div>
+          <div class="count">86 个站点</div>
+          <div class="desc">常用工具与灵感库</div>
+        </a>
+
+        <a class="entry" href="resume.html">
+          <div class="top">
+            <span class="ico">
+              <svg viewBox="0 0 26 26" fill="none"><rect x="5.5" y="3" width="15" height="20" rx="3.2" stroke="#1D1D1F" stroke-width="1.9"/><path d="M9.5 9H16.5" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/><path d="M9.5 13H16.5" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/><path d="M9.5 17H13.5" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </span>
+            <svg class="arrow" viewBox="0 0 9 14" fill="none"><path d="M1.5 1.5L7 7L1.5 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="name">履历</div>
+          <div class="count">16 年 · 5 段经历</div>
+          <div class="desc">经历 · 教育 · 技能</div>
+        </a>
+
+        <a class="entry" href="downloads.html">
+          <div class="top">
+            <span class="ico">
+              <svg viewBox="0 0 26 26" fill="none"><path d="M13 4.5V16" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/><path d="M8 11.5L13 16.5L18 11.5" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 21.5H20.5" stroke="#1D1D1F" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </span>
+            <svg class="arrow" viewBox="0 0 9 14" fill="none"><path d="M1.5 1.5L7 7L1.5 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="name">下载</div>
+          <div class="count">16 份资料</div>
+          <div class="desc">简历 · 方案 · 案例</div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- 最近项目 -->
+    <section id="recent" class="reveal">
+      <div class="head"><h2>最近项目</h2><a class="more" href="portfolio.html">全部作品</a></div>
+
+      <a class="recent-card" href="showcase/oneosports/index.html">
+        <div class="rcover"><img loading="lazy" decoding="async" src="assets/cover-oneosports.jpg?v=c1" alt="ONEOSPORTS 运动服饰官网首页首屏"></div>
+        <div class="rbody">
+          <p class="rcat">设计作品</p>
+          <p class="rname">ONEOSPORTS 官网</p>
+          <span class="rmetric">3 语言 × 5 页企业站</span>
+        </div>
+      </a>
+
+      <a class="recent-card" href="demo.html">
+        <div class="rcover"><img loading="lazy" decoding="async" src="assets/cover-web.jpg?v=c8" alt="融资助手紫靛蓝科技流程链路主视觉"></div>
+        <div class="rbody">
+          <p class="rcat">FDE流程设计</p>
+          <p class="rname">融资智能助手</p>
+          <span class="rmetric">七步闭环流程</span>
+        </div>
+      </a>
+    </section>
+
+    <!-- 合作 -->
+    <section id="collab" class="reveal">
+      <div class="head"><h2>合作</h2><a class="more" href="collaboration.html">全部合作方</a></div>
+      <a class="partner-banner" href="collaboration.html">
+        <img loading="lazy" decoding="async" src="assets/cover-partners.jpg?v=1" alt="合作：和这些品牌、达人，一起把事做成">
+      </a>
+    </section>
+
+    <!-- 个人履历 -->
+    <section id="resume" class="reveal">
+      <div class="head"><h2>履历</h2><a class="more" href="https://my.feishu.cn/wiki/OtO2w81TIijuxQkBvzocbMkOnBg?from=from_copylink" target="_blank" rel="noopener noreferrer">要一份 PDF</a></div>
+
+      <div class="resume">
+        <div class="label">核心业绩</div>
+        <div class="stats">
+          <div><div class="n">16 年</div><div class="k">电商全链路操盘</div></div>
+          <div><div class="n">1400 万</div><div class="k">标杆店铺月 GMV</div></div>
+          <div><div class="n">460 万</div><div class="k">单场直播最高 GMV</div></div>
+          <div><div class="n">5000 万</div><div class="k">年达人合作 GMV</div></div>
+        </div>
+      </div>
+
+      <div class="tl" data-edit="resume-list">
+        <div class="tl-item">
+          <span class="tl-dot"></span>
+          <div class="tl-year">2025.04 – 2026.11 · 团队 8 人</div>
+          <div class="tl-role">电商运营总监（直播业务）</div>
+          <div class="tl-org">上海阿青哥科技有限公司</div>
+          <p class="tl-desc">统筹直播渠道与分公司运营，0→1 搭建直播 SOP 四模块体系，年度 GMV 1200 万。</p>
+        </div>
+
+        <div class="tl-item">
+          <span class="tl-dot"></span>
+          <div class="tl-year">2023.05 – 2024.03 · 团队 20+ 人</div>
+          <div class="tl-role">运营总监 / 分公司总经理</div>
+          <div class="tl-org">上海金云隆国际贸易（北京佳隆集团）</div>
+          <p class="tl-desc">统筹 20+ 人团队，年达人 GMV 5000 万、ROI 1:4.2，私域转化 +35%。</p>
+        </div>
+
+        <div class="tl-item">
+          <span class="tl-dot"></span>
+          <div class="tl-year">2021.05 – 2022.08</div>
+          <div class="tl-role">高级直播运营经理</div>
+          <div class="tl-org">上海妃鱼网络科技</div>
+          <p class="tl-desc">操盘二奢直播矩阵，旗舰店月 GMV 1400 万，单场累计 700 余万，复购率 45%。</p>
+        </div>
+
+        <div class="tl-item">
+          <span class="tl-dot"></span>
+          <div class="tl-year">2020.07 – 2021.05 · 团队 10 人</div>
+          <div class="tl-role">电商运营总监</div>
+          <div class="tl-org">上海衣你服饰有限公司</div>
+          <p class="tl-desc">0-limit 全渠道运营，年 GMV 3000 万，单月直播单品破 100 万。</p>
+        </div>
+
+        <div class="tl-item">
+          <span class="tl-dot"></span>
+          <div class="tl-year">2011.02 – 2020.07 · 团队 15 人</div>
+          <div class="tl-role">电商运营总监 兼 设计部经理</div>
+          <div class="tl-org">上海多灵科技股份有限公司</div>
+          <p class="tl-desc">9 年从设计经理升任运营总监，天猫类目第一，年 GMV 最高 5300 万。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 下载 -->
+    <section id="download" class="reveal">
+      <div class="head"><h2>下载</h2><a class="meta" href="downloads.html">简历 · 方案 · 资料</a></div>
+      <div class="list">
+        <a class="file-row" href="https://my.feishu.cn/wiki/OtO2w81TIijuxQkBvzocbMkOnBg?from=from_copylink" target="_blank" rel="noopener noreferrer">
+          <span class="file-ico">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 2.5H14L18.5 7V19.5C18.5 20.3 17.8 21 17 21H7C6.2 21 5.5 20.3 5.5 19.5V3.5C5.5 2.7 6.2 2.5 6.5 2.5Z" stroke="#1D1D1F" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 2.5V7H18.5" stroke="#1D1D1F" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </span>
+          <div class="col">
+            <div class="t">储涛涛-直播运营总监-上海-25至35K.pdf</div>
+            <div class="d">个人简历</div>
+          </div>
+          <span class="tag">PDF</span>
+          <svg class="dl" viewBox="0 0 20 20" fill="none"><path d="M10 3.5V12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6.5 9L10 12.5L13.5 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 16.5H15.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </a>
+
+        <a class="file-row" href="https://uvldut0hio.feishu.cn/wiki/JcHJwkBjiiCRYckRdIacE68Qnsf?from=from_copylink" target="_blank" rel="noopener noreferrer">
+          <span class="file-ico">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 2.5H14L18.5 7V19.5C18.5 20.3 17.8 21 17 21H7C6.2 21 5.5 20.3 5.5 19.5V3.5C5.5 2.7 6.2 2.5 6.5 2.5Z" stroke="#1D1D1F" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 2.5V7H18.5" stroke="#1D1D1F" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </span>
+          <div class="col">
+            <div class="t">AmandaX淘宝数据分析.pdf</div>
+            <div class="d">数据运营分析</div>
+          </div>
+          <span class="tag">PDF</span>
+          <svg class="dl" viewBox="0 0 20 20" fill="none"><path d="M10 3.5V12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6.5 9L10 12.5L13.5 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 16.5H15.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </a>
+
+        <a class="file-row" href="https://uvldut0hio.feishu.cn/wiki/PtvRwvjExifP71kTYeYc8EMAnmc?from=from_copylink" target="_blank" rel="noopener noreferrer">
+          <span class="file-ico">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 2.5H14L18.5 7V19.5C18.5 20.3 17.8 21 17 21H7C6.2 21 5.5 20.3 5.5 19.5V3.5C5.5 2.7 6.2 2.5 6.5 2.5Z" stroke="#1D1D1F" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 2.5V7H18.5" stroke="#1D1D1F" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </span>
+          <div class="col">
+            <div class="t">3.06 抖音运营方案0318.pdf</div>
+            <div class="d">抖音运营方案</div>
+          </div>
+          <span class="tag">PDF</span>
+          <svg class="dl" viewBox="0 0 20 20" fill="none"><path d="M10 3.5V12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6.5 9L10 12.5L13.5 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 16.5H15.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- 私人导航 -->
+    <section id="navpick" class="reveal">
+      <div class="head"><h2>导航</h2><a class="more" href="bookmarks.html">全部 86 个</a></div>
+      <div class="list" id="siteList">
+        <a class="row" href="demo.html">
+          <svg class="check" viewBox="0 0 24 24" fill="none"><path d="M12 4.5l1.5 4.1 4.1 1.5-4.1 1.5-1.5 4.1-1.5-4.1L6.4 10.1l4.1-1.5L12 4.5Z" stroke="#1D1D1F" stroke-width="1.8" stroke-linejoin="round"/><circle cx="17.5" cy="16.5" r="1.6" stroke="#1D1D1F" stroke-width="1.8"/></svg>
+          <div class="col"><div class="t">融资智能助手</div><div class="date">demo.html</div></div>
+          <span class="tag">AI</span>
+        </a>
+        <a class="row" href="https://link3.cc/chaos7" target="_blank" rel="noopener noreferrer">
+          <svg class="check" viewBox="0 0 24 24" fill="none"><path d="M9.5 14.5l5-5" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 7.6l-1.7 1.7a2.9 2.9 0 0 0 0 4.1l2.9 2.9a2.9 2.9 0 0 0 4.1 0l1.7-1.7" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/><path d="M13.5 16.4l1.7 1.7a2.9 2.9 0 0 0 4.1 0l2.9-2.9a2.9 2.9 0 0 0 0-4.1l-1.7-1.7" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <div class="col"><div class="t">link3</div><div class="date">link3.cc/chaos7</div></div>
+          <span class="tag">主页</span>
+        </a>
+        <a class="row" href="https://im.jinritemai.com/mobile_app_download" target="_blank" rel="noopener noreferrer">
+          <svg class="check" viewBox="0 0 24 24" fill="none"><rect x="7" y="3.5" width="10" height="17" rx="2.4" stroke="#1D1D1F" stroke-width="1.8"/><path d="M10.5 8.5h3M10.5 12h3M10.5 15.5h1.8" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <div class="col"><div class="t">抖店</div><div class="date">jinritemai.com</div></div>
+          <span class="tag">电商</span>
+        </a>
+        <a class="row" href="https://my.feishu.cn/wiki/LOKGwhhuai8xs0khj4SchhCQnLd" target="_blank" rel="noopener noreferrer">
+          <svg class="check" viewBox="0 0 24 24" fill="none"><path d="M7 4.5h6.5L17 8v11.5H7Z" stroke="#1D1D1F" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 11h5M10 14.5h5" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <div class="col"><div class="t">飞书知识库</div><div class="date">feishu.cn</div></div>
+          <span class="tag">文档</span>
+        </a>
+        <div class="no-result" id="noResult">没有匹配的站点</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 联系 -->
+  <div class="cta reveal" id="contact">
+    <h2>有想法？<br>聊聊看。</h2>
+    <p>可交流网页设计、电商运营与数据分析合作。</p>
+    <a class="btn" href="mailto:daimon726@qq.com">写邮件聊聊</a>
+    <a class="mail" href="mailto:daimon726@qq.com">daimon726@qq.com</a>
+    <span class="tel">139-1804-7833 · 上海嘉定江桥</span>
+    <img loading="lazy" decoding="async" class="qrcode" src="assets/qrcode.jpg" alt="扫码添加微信好友二维码" width="180">
+  </div>
+
+  <!-- 页脚 -->
+  <footer>
+    <div class="links">
+      <a href="index.html">主页</a>
+      <a href="portfolio.html">作品集</a>
+      <a href="resume.html">履历</a>
+      <a href="bookmarks.html">导航</a>
+      <a href="downloads.html">下载</a>
+      <a href="collaboration.html">合作</a>
+      <a href="contact.html">联系</a>
+      <a href="sitemap.html">网站地图</a>
+    </div>
+    <div class="copy">Copyright 2026 储涛涛 · 保留所有权利</div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── 滚动进场 ── */
+  var reveals = document.querySelectorAll('.reveal');
+  if (reduce || !('IntersectionObserver' in window)) {
+    reveals.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(function (el) { io.observe(el); });
+  }
+
+  /* ── 能力进度条 ── */
+  var bars = document.querySelectorAll('.track i');
+  function fillBars() { bars.forEach(function (b) { b.style.width = b.dataset.pct + '%'; }); }
+  if (reduce) { fillBars(); }
+  else {
+    var barIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { fillBars(); barIO.disconnect(); }
+      });
+    }, { threshold: 0.2 });
+    barIO.observe(document.getElementById('ability'));
+  }
+
+  /* ── 菜单 ── */
+  var menu = document.getElementById('menu');
+  var menuBtn = document.getElementById('menuBtn');
+  menuBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    menu.classList.toggle('open');
+  });
+  menu.addEventListener('click', function (e) { e.stopPropagation(); });
+  document.addEventListener('click', function () { menu.classList.remove('open'); });
+  menu.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function () { menu.classList.remove('open'); });
+  });
+})();
+</script>
+
+</body>
+</html>
